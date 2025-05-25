@@ -55,6 +55,7 @@ enum VerificationStatus {
 enum OverrideType {
   BLOCKED
   HOLIDAY
+  AVAILABLE
 }
 
 enum DocType {
@@ -353,13 +354,15 @@ model TutorAvailability {
 }
 
 model TutorAvailabilityOverride {
-  id       String    @id @default(cuid())
-  tutorId  String
-  tutor    TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)
-  date     DateTime  @db.Date
-  type     OverrideType
-  note     String?
-  createdAt DateTime @default(now())
+  id         String    @id @default(cuid())
+  tutorId    String
+  tutor      TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+  date       DateTime  @db.Date
+  type       OverrideType
+  startMinute Int?
+  endMinute   Int?
+  note       String?
+  createdAt  DateTime  @default(now())
 
   @@unique([tutorId, date])
 }
@@ -394,6 +397,7 @@ model Booking {
   cancelledReason  String?
   cancelledAt      DateTime?
   expiresAt        DateTime?
+  reminderSentAt   DateTime?
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 

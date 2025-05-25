@@ -6,7 +6,7 @@ import { inferAdditionalFields } from "better-auth/client/plugins";
 export const authClient = createAuthClient({
   plugins: [
     inferAdditionalFields({
-      user: () => ({
+      user: {
         role: {
           type: "string",
           required: true,
@@ -17,7 +17,7 @@ export const authClient = createAuthClient({
           required: false,
           defaultValue: false,
         },
-      }),
+      },
     }),
   ],
 });

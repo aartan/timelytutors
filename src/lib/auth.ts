@@ -17,6 +17,22 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     requireEmailVerification: true,
     autoSignIn: false,
+    sendResetPassword: async ({ user, token }) => {
+      const url = `${env.NEXT_PUBLIC_APP_URL}/reset-password?token=${token}`;
+      await sendEmail({
+        to: user.email,
+        subject: "Reset your password — Timely Tutors",
+        html: emailShell(
+          "Reset your password",
+          `<p style="font-size:14px;line-height:1.6;color:#44403c;margin:0 0 20px">We received a request to reset your password. This link expires in an hour.</p>
+           ${emailButton(url, "Choose a new password")}
+           <p style="font-size:12px;color:#78716c;margin:18px 0 0">If you didn't request this, you can safely ignore this email.</p>`
+        ),
+      });
+      if (!emailConfigured) {
+        console.log(`[auth:dev] Password reset link: ${url}`);
+      }
+    },
   },
   emailVerification: {
     sendOnSignUp: true,
