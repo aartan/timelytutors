@@ -13,7 +13,7 @@ import { FieldError, FormAlert } from "@/components/shared/form";
 import { AlertCircle } from "lucide-react";
 import { z } from "zod";
 import { zodErrorMessage } from "@/lib/validations";
-import { portalHome } from "@/lib/session";
+import { portalHome } from "@/lib/portal";
 
 function LoginForm() {
   const router = useRouter();

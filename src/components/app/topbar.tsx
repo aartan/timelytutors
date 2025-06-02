@@ -111,7 +111,7 @@ export function Topbar({ user }: { user: AppUser }) {
             <ScrollArea className="max-h-80">
               {notifications.length === 0 ? (
                 <p className="px-2 py-8 text-center text-sm text-muted-foreground">
-                  You're all caught up.
+                  You&apos;re all caught up.
                 </p>
               ) : (
                 notifications.map((n) => (

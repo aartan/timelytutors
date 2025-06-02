@@ -34,17 +34,3 @@ export async function optionalUser() {
   const session = await getSession();
   return session?.user ?? null;
 }
-
-/** The portal home for a given role. */
-export function portalHome(role: string): string {
-  switch (role) {
-    case "TUTOR":
-      return "/tutor";
-    case "PARENT":
-      return "/parent";
-    case "ADMIN":
-      return "/admin";
-    default:
-      return "/student";
-  }
-}

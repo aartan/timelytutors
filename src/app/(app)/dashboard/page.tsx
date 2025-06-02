@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { requireUser, portalHome } from "@/lib/session";
+import { requireUser } from "@/lib/session";
+import { portalHome } from "@/lib/portal";
 
 export default async function DashboardIndex() {
   const user = await requireUser();

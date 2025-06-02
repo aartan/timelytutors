@@ -2,6 +2,7 @@ import {
   addDays,
   addMinutes,
   differenceInCalendarDays,
+  format,
   isSameDay,
   startOfDay,
 } from "date-fns";
@@ -255,4 +256,21 @@ export async function getAvailabilitySummary(
     summary[key] = (summary[key] ?? 0) + 1;
   }
   return summary;
+}
+
+/** Human-friendly "next available" label for tutor cards. */
+export async function nextAvailableLabel(tutorId: string): Promise<string | null> {
+  const from = startOfDay(new Date());
+  const to = addDays(from, 14);
+  const summary = await getAvailabilitySummary(tutorId, from, to);
+  const days = Object.keys(summary)
+    .filter((k) => (summary[k] ?? 0) > 0)
+    .sort();
+  for (const key of days) {
+    const d = new Date(`${key}T00:00:00`);
+    if (isSameDay(d, from)) return "Available today";
+    if (isSameDay(d, addDays(from, 1))) return "Available tomorrow";
+    return `Next available ${format(d, "EEE d MMM")}`;
+  }
+  return null;
 }
