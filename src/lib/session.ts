@@ -19,7 +19,14 @@ export async function requireUser() {
   if (session.user.suspended) {
     redirect("/login?error=suspended");
   }
-  return session.user;
+  const u = session.user;
+  return {
+    ...u,
+    image: u.image ?? null,
+    suspended: Boolean(u.suspended),
+    name: u.name ?? null,
+    role: u.role as UserRole,
+  };
 }
 
 export async function requireRole(...roles: UserRole[]) {
