@@ -43,6 +43,15 @@ export async function updateStudentProfileAction(formData: FormData): Promise<{ 
   return { ok: true };
 }
 
+export async function updateNameAction(formData: FormData): Promise<{ ok: boolean; error?: string }> {
+  const user = await requireUser();
+  const name = String(formData.get("name") ?? "").trim();
+  if (name.length < 2) return { ok: false, error: "Please enter your name." };
+  await db.user.update({ where: { id: user.id }, data: { name } });
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 export async function updateNotificationPrefsAction(formData: FormData): Promise<{ ok: boolean }> {
   const user = await requireUser();
   const emailUpdates = formData.get("emailUpdates") === "on";
