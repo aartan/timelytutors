@@ -4,7 +4,6 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Wallet } from "lucide-react";
 import {
@@ -16,7 +15,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatDate, money } from "@/lib/format";
-import { earningsBalance, monthlyEarnings, requestPayout } from "@/lib/services/payouts";
+import { earningsBalance, monthlyEarnings } from "@/lib/services/payouts";
 import { MonthlyBars } from "@/components/tutor/monthly-bars";
 import { PayoutRequestButton } from "@/components/tutor/payout-button";
 

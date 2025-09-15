@@ -22,7 +22,6 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
@@ -32,7 +31,6 @@ import { cn } from "@/lib/utils";
 import { money, minutesToLabel, initials, formatTime } from "@/lib/format";
 import { bookAction } from "@/lib/actions/booking-actions";
 import { StripeCheckout } from "./stripe-checkout";
-import { toast } from "sonner";
 
 interface WizardTutor {
   id: string;
@@ -64,11 +62,11 @@ const STEPS = ["Details", "Schedule", "Confirm & pay"];
 
 export function BookingWizard({
   tutor,
-  children,
+  learners,
   initial,
 }: {
   tutor: WizardTutor;
-  children: { id: string; name: string }[];
+  learners: { id: string; name: string }[];
   initial: { subjectId: string; level: string; duration?: number; mode: "ONLINE" | "IN_PERSON" };
 }) {
   const router = useRouter();
@@ -176,7 +174,7 @@ export function BookingWizard({
       fd.set("mode", mode);
       fd.set("startAt", selectedSlot.startAt);
       fd.set("endAt", selectedSlot.endAt);
-      if (children.length > 0 && learnerId) fd.set("childId", learnerId);
+      if (learners.length > 0 && learnerId) fd.set("childId", learnerId);
       fd.set("notes", notes);
       fd.set("recurringWeeks", recurring ? String(weeks) : "1");
 
@@ -222,7 +220,7 @@ export function BookingWizard({
         </p>
         <div className="mt-8 flex justify-center gap-3">
           <Button asChild>
-            <Link href={children.length > 0 ? "/parent/bookings" : "/student/bookings"}>
+            <Link href={learners.length > 0 ? "/parent/bookings" : "/student/bookings"}>
               View my lessons
             </Link>
           </Button>
@@ -283,13 +281,13 @@ export function BookingWizard({
       {/* ------------------------------------------------------ STEP 1 */}
       {step === 0 && (
         <div className="animate-fade-up space-y-6">
-          {children.length > 0 && (
+          {learners.length > 0 && (
             <div>
               <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold">
                 <UserIcon className="h-4 w-4" /> Who is this lesson for?
               </p>
               <div className="flex flex-wrap gap-2">
-                {children.map((c) => (
+                {learners.map((c) => (
                   <button
                     key={c.id}
                     onClick={() => setLearnerId(c.id)}
@@ -599,8 +597,8 @@ export function BookingWizard({
                     ? `Every ${format(new Date(selectedSlot.startAt), "EEEE")} at ${formatTime(selectedSlot.startAt)} for ${weeks} weeks, starting ${format(new Date(selectedSlot.startAt), "d MMM")}`
                     : `${format(new Date(selectedSlot.startAt), "EEEE d MMMM")} · ${formatTime(selectedSlot.startAt)} – ${formatTime(selectedSlot.endAt)}`,
                 ],
-                ...(children.length > 0 && learnerId
-                  ? [["Learner", children.find((c) => c.id === learnerId)?.name ?? ""]]
+                ...(learners.length > 0 && learnerId
+                  ? [["Learner", learners.find((c) => c.id === learnerId)?.name ?? ""]]
                   : []),
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4">

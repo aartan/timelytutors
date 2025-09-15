@@ -5,11 +5,10 @@ import { db } from "@/lib/db";
 import { requireRole } from "@/lib/session";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { BookingsList, bookingRowData } from "@/components/shared/booking-row";
 import { AddProgressDialog } from "@/components/booking/booking-actions";
 import { StarRating } from "@/components/shared/star-rating";
-import { formatDate, initials } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -46,9 +45,6 @@ export default async function TutorStudentDetailPage({
 
   if (bookings.length === 0) notFound();
 
-  const learner = isChild
-    ? bookings[0].child
-    : bookings[0].student;
   const learnerName = isChild
     ? `${bookings[0].child?.firstName} ${bookings[0].child?.lastName}`
     : bookings[0].student.name;

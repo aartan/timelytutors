@@ -4,7 +4,6 @@ import {
   CalendarDays,
   Plus,
   ShieldCheck,
-  TrendingUp,
   Users,
 } from "lucide-react";
 import { db } from "@/lib/db";
@@ -18,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { BookingStatus } from "@/components/shared/booking-status";
 import { StarRating } from "@/components/shared/star-rating";
-import { formatDateTime, initials, money } from "@/lib/format";
+import { formatDateTime, initials } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 

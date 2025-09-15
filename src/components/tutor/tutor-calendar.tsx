@@ -244,7 +244,7 @@ export function TutorCalendar({
                   <p className="text-xs text-muted-foreground">Unavailable</p>
                 ) : (
                   <ul className="space-y-1.5">
-                    {blocks.map((b, idx) => (
+                    {blocks.map((b) => (
                       <li
                         key={`${b.dayOfWeek}-${b.startMinute}`}
                         className="group flex items-center justify-between rounded-md bg-primary-soft px-2.5 py-1.5 text-xs font-medium text-primary-soft-foreground"

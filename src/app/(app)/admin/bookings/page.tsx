@@ -39,7 +39,7 @@ export default async function AdminBookingsPage({
   });
 
   const counts = await db.booking.groupBy({ by: ["status"], _count: { id: true } });
-  const countMap = new Map(counts.map((c) => [c.status, c._count.id]));
+  const countMap = new Map<string, number>(counts.map((c) => [c.status, c._count.id]));
 
   return (
     <div>

@@ -9,15 +9,16 @@ export default async function BookPage({
   params,
   searchParams,
 }: {
-  params: Promise<{ tutorId: string }>;
+  params: Promise<{ slug: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const user = await requireRole("STUDENT", "PARENT");
-  const { tutorId } = await params;
+  const { slug } = await params;
   const sp = await searchParams;
 
-  const tutor = await db.tutorProfile.findUnique({
-    where: { id: tutorId },
+  // Accept either a profile slug or an internal id.
+  const tutor = await db.tutorProfile.findFirst({
+    where: { OR: [{ slug }, { id: slug }] },
     include: {
       user: { select: { name: true, image: true } },
       subjects: {
@@ -73,7 +74,7 @@ export default async function BookPage({
           ? (tutor.lessonDurations as number[]).map(Number).sort((a, b) => a - b)
           : [60],
       }}
-      children={children.map((c) => ({
+      learners={children.map((c) => ({
         id: c.id,
         name: `${c.firstName} ${c.lastName}`,
       }))}

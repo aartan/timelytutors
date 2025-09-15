@@ -1,4 +1,3 @@
-import { db } from "@/lib/db";
 import { requireRole } from "@/lib/session";
 import { getCommissionRate } from "@/lib/services/settings";
 import { PageHeader } from "@/components/shared/page-header";

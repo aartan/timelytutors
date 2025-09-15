@@ -163,7 +163,7 @@ export function RespondButtons({ bookingId }: { bookingId: string }) {
           <DialogHeader>
             <DialogTitle>Decline this request?</DialogTitle>
             <DialogDescription>
-              The student's payment will be refunded in full.
+              The student&apos;s payment will be refunded in full.
             </DialogDescription>
           </DialogHeader>
           <form

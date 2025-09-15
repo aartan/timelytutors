@@ -1,12 +1,9 @@
 import Link from "next/link";
-import { format } from "date-fns";
 import {
   ArrowRight,
   BookOpen,
   CalendarDays,
-  CheckCircle2,
   Clock4,
-  Star,
   Users,
   Wallet,
 } from "lucide-react";
@@ -16,7 +13,6 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { BookingStatus } from "@/components/shared/booking-status";

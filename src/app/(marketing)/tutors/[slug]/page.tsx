@@ -7,7 +7,6 @@ import {
   Briefcase,
   Clock3,
   GraduationCap,
-  Heart,
   Languages,
   MapPin,
   Monitor,
@@ -20,7 +19,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { StarRating } from "@/components/shared/star-rating";
 import { EmptyState } from "@/components/shared/empty-state";
-import { money, initials, formatDate, timeAgo } from "@/lib/format";
+import { initials, timeAgo } from "@/lib/format";
 import { FavouriteButton } from "@/components/shared/favourite-button";
 
 export const dynamic = "force-dynamic";

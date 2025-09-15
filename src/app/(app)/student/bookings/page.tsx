@@ -27,7 +27,6 @@ export default async function StudentBookingsPage({
   const tab = typeof sp.tab === "string" ? sp.tab : "upcoming";
   const paid = sp.paid === "1";
 
-  const now = new Date();
   const statuses =
     tab === "past"
       ? ["COMPLETED"]
