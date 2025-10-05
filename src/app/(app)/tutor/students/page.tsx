@@ -41,7 +41,7 @@ export default async function TutorStudentsPage() {
 
   for (const b of bookings) {
     const isChild = Boolean(b.child);
-    const key = isChild ? `child:${b.child!.id}` : `user:${b.student.id}`;
+    const key = isChild ? `child-${b.child!.id}` : `user-${b.student.id}`;
     const name = isChild
       ? `${b.child!.firstName} ${b.child!.lastName}`
       : (b.student.name ?? "Student");

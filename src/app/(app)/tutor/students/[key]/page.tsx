@@ -30,8 +30,10 @@ export default async function TutorStudentDetailPage({
   const { key } = await params;
   const profile = await db.tutorProfile.findUnique({ where: { userId: user.id } });
 
-  const isChild = key.startsWith("child:");
-  const learnerId = key.slice(key.indexOf(":") + 1);
+  // The param may arrive URL-encoded, and keys use a "-" separator.
+  const decoded = decodeURIComponent(key);
+  const isChild = decoded.startsWith("child-");
+  const learnerId = decoded.slice(decoded.indexOf("-") + 1);
 
   const bookings = await db.booking.findMany({
     where: {
