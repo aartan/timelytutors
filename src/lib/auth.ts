@@ -12,6 +12,18 @@ export const auth = betterAuth({
   database: prismaAdapter(db, {
     provider: "postgresql",
   }),
+  // In development, Next may pick any free port (3000, 3001, …) — trust all
+  // localhost ports so auth never rejects the app's own origin. Production
+  // trusts only the configured app URL.
+  trustedOrigins:
+    process.env.NODE_ENV === "production"
+      ? [env.NEXT_PUBLIC_APP_URL]
+      : [
+          env.BETTER_AUTH_URL,
+          env.NEXT_PUBLIC_APP_URL,
+          "http://localhost:*",
+          "http://127.0.0.1:*",
+        ],
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
