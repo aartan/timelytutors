@@ -13,6 +13,9 @@ import {
 } from "@/components/ui/table";
 import { formatDate, money } from "@/lib/format";
 import { PayoutDecisionButtons } from "@/components/admin/payout-decisions";
+import Link from "next/link";
+import { Download } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
 
@@ -69,6 +72,13 @@ export default async function AdminPaymentsPage() {
       <PageHeader
         title="Payments & payouts"
         description={`Gross processed: ${money(gross._sum.amount ?? 0)} · Platform commission: ${money(commission._sum.platformFee ?? 0)}`}
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/api/admin/revenue.csv">
+              <Download className="h-4 w-4" /> Export CSV
+            </Link>
+          </Button>
+        }
       />
 
       <Tabs defaultValue="transactions">

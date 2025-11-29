@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Wallet } from "lucide-react";
 import {
@@ -18,6 +19,8 @@ import { formatDate, money } from "@/lib/format";
 import { earningsBalance, monthlyEarnings } from "@/lib/services/payouts";
 import { MonthlyBars } from "@/components/tutor/monthly-bars";
 import { PayoutRequestButton } from "@/components/tutor/payout-button";
+import Link from "next/link";
+import { Download } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -68,10 +71,17 @@ export default async function TutorEarningsPage() {
         title="Earnings"
         description="Transparent, itemised and ready to pay out."
         actions={
-          <PayoutRequestButton
-            balance={balance}
-            disabled={hasPending || balance < 10}
-          />
+          <>
+            <Button asChild variant="outline">
+              <Link href="/api/tutor/earnings.csv">
+                <Download className="h-4 w-4" /> Export report
+              </Link>
+            </Button>
+            <PayoutRequestButton
+              balance={balance}
+              disabled={hasPending || balance < 10}
+            />
+          </>
         }
       />
 
