@@ -205,8 +205,9 @@ export async function createBookings(
           payerId: user.id,
           amount: pricePerLesson,
           currency: "GBP",
-          platformFee: Math.round((feeSplit.platformFee / weeks) * 100) / 100,
-          tutorNet: Math.round((feeSplit.tutorNet / weeks) * 100) / 100,
+          // feeSplit values are in pence; store pounds to 2 decimal places.
+          platformFee: Math.round(feeSplit.platformFee / weeks) / 100,
+          tutorNet: Math.round(feeSplit.tutorNet / weeks) / 100,
           provider: "stripe",
           status: "PENDING",
         },

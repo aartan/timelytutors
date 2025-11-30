@@ -61,6 +61,13 @@ describe.skipIf(!hasDb)("booking lifecycle (integration)", () => {
     expect(booking!.status).toBe("CONFIRMED");
     expect(booking!.payment!.status).toBe("PAID");
     expect(Number(booking!.price)).toBe(45);
+    // Fee split: 15% commission on £45 → £6.75 platform, £38.25 tutor net.
+    // Regression guard for the pence/pound conversion bug.
+    expect(Number(booking!.payment!.platformFee)).toBeCloseTo(6.75, 2);
+    expect(Number(booking!.payment!.tutorNet)).toBeCloseTo(38.25, 2);
+    expect(
+      Number(booking!.payment!.platformFee) + Number(booking!.payment!.tutorNet)
+    ).toBeCloseTo(45, 2);
   });
 
   it("prevents double-booking the same slot", async () => {
@@ -98,6 +105,39 @@ describe.skipIf(!hasDb)("booking lifecycle (integration)", () => {
     expect(updated!.status).toBe("CANCELLED");
     expect(updated!.payment!.status).toBe("REFUNDED");
     expect(Number(updated!.payment!.refundedAmount)).toBe(45);
+  });
+
+  it("splits fees correctly across a recurring series", async () => {
+    // 2-week series: £90 total; each payment row must be £45 gross with
+    // £6.75 platform fee and £38.25 net (15% commission).
+    const result = await createBookings(lily, {
+      tutorId: emma.id,
+      subjectId: mathsId,
+      levelId: aLevelId,
+      mode: "ONLINE",
+      startAt: firstSlot.startAt,
+      endAt: firstSlot.endAt,
+      recurringWeeks: 2,
+    });
+
+    const bookings = await db.booking.findMany({
+      where: {
+        id: { in: (result as { bookings: { id: string }[] }).bookings.map((b) => b.id) },
+      },
+      include: { payment: true },
+      orderBy: { startAt: "asc" },
+    });
+    expect(bookings.length).toBe(2);
+    for (const b of bookings) {
+      expect(Number(b.price)).toBe(45);
+      expect(Number(b.payment!.platformFee)).toBeCloseTo(6.75, 2);
+      expect(Number(b.payment!.tutorNet)).toBeCloseTo(38.25, 2);
+    }
+
+    // Clean up the series so the slot frees again.
+    for (const b of bookings) {
+      await cancelBooking({ user: lily, bookingId: b.id, reason: "Test cleanup" });
+    }
   });
 
   it("rejects bookings by unverified tutors", async () => {

@@ -27,7 +27,10 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
-    requireEmailVerification: true,
+    // In development without Resend there's no way to receive the
+    // verification email, so verification is not required and the database
+    // hook marks new accounts verified. Production always requires it.
+    requireEmailVerification: !isDevWithoutEmail,
     autoSignIn: false,
     sendResetPassword: async ({ user, token }) => {
       const url = `${env.NEXT_PUBLIC_APP_URL}/reset-password?token=${token}`;
@@ -47,7 +50,9 @@ export const auth = betterAuth({
     },
   },
   emailVerification: {
-    sendOnSignUp: true,
+    // No verification emails in dev without Resend — the account is simply
+    // auto-verified by the database hook below.
+    sendOnSignUp: !isDevWithoutEmail,
     sendVerificationEmail: async ({ user, url }) => {
       await sendEmail({
         to: user.email,
@@ -102,6 +107,41 @@ export const auth = betterAuth({
               where: { id: user.id },
               data: { emailVerified: true },
             });
+          }
+          // Eagerly create role profiles so portal pages and profile tabs
+          // work in any order for brand-new accounts.
+          try {
+            if (user.role === "TUTOR") {
+              const nameSlug =
+                (user.name ?? "tutor")
+                  .toLowerCase()
+                  .replace(/[^a-z0-9]+/g, "-")
+                  .replace(/^-|-$/g, "") || "tutor";
+              await db.tutorProfile.upsert({
+                where: { userId: user.id },
+                create: {
+                  userId: user.id,
+                  slug: `${nameSlug}-${user.id.slice(-6)}`,
+                  hourlyRate: 30,
+                  lessonDurations: [60],
+                },
+                update: {},
+              });
+            } else if (user.role === "PARENT") {
+              await db.parentProfile.upsert({
+                where: { userId: user.id },
+                create: { userId: user.id },
+                update: {},
+              });
+            } else if (user.role === "STUDENT") {
+              await db.studentProfile.upsert({
+                where: { userId: user.id },
+                create: { userId: user.id },
+                update: {},
+              });
+            }
+          } catch (err) {
+            console.error("[auth] could not create role profile:", err);
           }
         },
       },

@@ -376,12 +376,16 @@ function SubjectsForm({
     const fd = new FormData();
     fd.set("subjects", JSON.stringify(state));
     startTransition(async () => {
-      const result = await saveTutorSubjectsAction(fd);
-      if (result.ok) {
-        toast.success("Subjects saved");
-        router.refresh();
-      } else {
-        onError(result.error ?? "Couldn't save.");
+      try {
+        const result = await saveTutorSubjectsAction(fd);
+        if (result.ok) {
+          toast.success("Subjects saved");
+          router.refresh();
+        } else {
+          onError(result.error ?? "Couldn't save.");
+        }
+      } catch {
+        onError("Couldn't save subjects — please try again.");
       }
     });
   }
@@ -395,14 +399,14 @@ function SubjectsForm({
         {subjects.map((s) => {
           const chosen = state[s.id] ?? [];
           return (
-            <div
+            <fieldset
               key={s.id}
               className={cn(
                 "rounded-lg border p-4 transition-colors",
                 chosen.length > 0 ? "border-primary/40 bg-primary-soft/40" : ""
               )}
             >
-              <p className="mb-2.5 text-sm font-semibold">{s.name}</p>
+              <legend className="px-1 text-sm font-semibold">{s.name}</legend>
               <div className="flex flex-wrap gap-1.5">
                 {levels.map((l) => (
                   <button
@@ -420,7 +424,7 @@ function SubjectsForm({
                   </button>
                 ))}
               </div>
-            </div>
+            </fieldset>
           );
         })}
       </div>
@@ -448,12 +452,16 @@ function QualificationsPanel({
   function add(fd: FormData) {
     onError(null);
     startTransition(async () => {
-      const result = await addQualificationAction(fd);
-      if (result.ok) {
-        toast.success("Qualification added");
-        router.refresh();
-      } else {
-        onError(result.error ?? "Couldn't add.");
+      try {
+        const result = await addQualificationAction(fd);
+        if (result.ok) {
+          toast.success("Qualification added");
+          router.refresh();
+        } else {
+          onError(result.error ?? "Couldn't add.");
+        }
+      } catch {
+        onError("Couldn't add the qualification — please try again.");
       }
     });
   }
@@ -461,8 +469,12 @@ function QualificationsPanel({
     const fd = new FormData();
     fd.set("id", id);
     startTransition(async () => {
-      await deleteQualificationAction(fd);
-      router.refresh();
+      try {
+        await deleteQualificationAction(fd);
+        router.refresh();
+      } catch {
+        toast.error("Couldn't remove — please try again.");
+      }
     });
   }
 
@@ -520,12 +532,16 @@ function ExperiencePanel({
   function add(fd: FormData) {
     onError(null);
     startTransition(async () => {
-      const result = await addExperienceAction(fd);
-      if (result.ok) {
-        toast.success("Experience added");
-        router.refresh();
-      } else {
-        onError(result.error ?? "Couldn't add.");
+      try {
+        const result = await addExperienceAction(fd);
+        if (result.ok) {
+          toast.success("Experience added");
+          router.refresh();
+        } else {
+          onError(result.error ?? "Couldn't add.");
+        }
+      } catch {
+        onError("Couldn't add the role — please try again.");
       }
     });
   }
@@ -533,8 +549,12 @@ function ExperiencePanel({
     const fd = new FormData();
     fd.set("id", id);
     startTransition(async () => {
-      await deleteExperienceAction(fd);
-      router.refresh();
+      try {
+        await deleteExperienceAction(fd);
+        router.refresh();
+      } catch {
+        toast.error("Couldn't remove — please try again.");
+      }
     });
   }
 
@@ -629,20 +649,28 @@ function VerificationPanel({
     const fd = new FormData();
     fd.set("docId", id);
     startTransition(async () => {
-      await deleteVerificationDocAction(fd);
-      router.refresh();
+      try {
+        await deleteVerificationDocAction(fd);
+        router.refresh();
+      } catch {
+        toast.error("Couldn't remove — please try again.");
+      }
     });
   }
 
   function submit() {
     onError(null);
     startTransition(async () => {
-      const result = await submitForVerificationAction();
-      if (result.ok) {
-        toast.success("Submitted! We'll review your profile shortly.");
-        router.refresh();
-      } else {
-        onError(result.error ?? "Couldn't submit.");
+      try {
+        const result = await submitForVerificationAction();
+        if (result.ok) {
+          toast.success("Submitted! We'll review your profile shortly.");
+          router.refresh();
+        } else {
+          onError(result.error ?? "Couldn't submit.");
+        }
+      } catch {
+        onError("Couldn't submit — please try again.");
       }
     });
   }
@@ -730,6 +758,20 @@ function VerificationPanel({
           </Button>
         </div>
       )}
+      <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <span className="font-medium">Before you submit, make sure you have:</span>
+        <span>a headline &amp; bio</span>·<span>subjects &amp; levels</span>·
+        <span>
+          weekly availability on the{" "}
+          <Link
+            href="/tutor/calendar"
+            className="font-medium text-primary hover:underline"
+          >
+            Calendar page
+          </Link>
+        </span>
+        ·<span>an ID or DBS document</span>
+      </p>
       {status === "PENDING" && (
         <div className="rounded-lg border border-primary/30 bg-primary-soft p-4 text-sm text-primary-soft-foreground">
           Your profile is under review. We&apos;ll notify you as soon as it&apos;s

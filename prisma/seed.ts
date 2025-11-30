@@ -526,26 +526,29 @@ async function main() {
   const tutorRecords: Record<string, { profileId: string; userId: string }> = {};
   for (const t of TUTORS) {
     const user = await createUser({ name: t.name, email: t.email, role: "TUTOR", image: `https://i.pravatar.cc/300?img=${t.avatarId}` });
-    const profile = await db.tutorProfile.create({
-      data: {
-        userId: user.id,
-        slug: t.slug,
-        headline: t.headline,
-        bio: t.bio,
-        teachingApproach: t.approach,
-        experienceYears: t.experienceYears,
-        hourlyRate: t.rate,
-        lessonDurations: t.durations,
-        bufferMinutes: t.buffer,
-        noticeHours: t.notice,
-        teachesOnline: t.teachesOnline,
-        teachesInPerson: t.teachesInPerson,
-        inPersonCity: t.city ?? null,
-        languages: t.languages,
-        verificationStatus: t.verification,
-        verifiedAt: t.verification === "VERIFIED" ? addWeeks(new Date(), -6) : null,
-        requiresApproval: t.requiresApproval ?? false,
-      },
+    // Upsert: the auth signup hook may already have created a default profile.
+    const seedData = {
+      slug: t.slug,
+      headline: t.headline,
+      bio: t.bio,
+      teachingApproach: t.approach,
+      experienceYears: t.experienceYears,
+      hourlyRate: t.rate,
+      lessonDurations: t.durations,
+      bufferMinutes: t.buffer,
+      noticeHours: t.notice,
+      teachesOnline: t.teachesOnline,
+      teachesInPerson: t.teachesInPerson,
+      inPersonCity: t.city ?? null,
+      languages: t.languages,
+      verificationStatus: t.verification,
+      verifiedAt: t.verification === "VERIFIED" ? addWeeks(new Date(), -6) : null,
+      requiresApproval: t.requiresApproval ?? false,
+    };
+    const profile = await db.tutorProfile.upsert({
+      where: { userId: user.id },
+      create: { userId: user.id, ...seedData },
+      update: seedData,
     });
     tutorRecords[t.slug] = { profileId: profile.id, userId: user.id };
 
@@ -583,15 +586,24 @@ async function main() {
   console.log("Seeding students & parent…");
   const lily = await createUser({ name: STUDENTS[0].name, email: STUDENTS[0].email, role: "STUDENT", image: `https://i.pravatar.cc/300?img=${STUDENTS[0].avatarId}` });
   const noah = await createUser({ name: STUDENTS[1].name, email: STUDENTS[1].email, role: "STUDENT", image: `https://i.pravatar.cc/300?img=${STUDENTS[1].avatarId}` });
-  await db.studentProfile.create({
-    data: { userId: lily.id, headline: "A-Level student aiming for A* in Maths", learningGoals: "Reach A* in A-Level Mathematics and secure a place at a top university for Economics." },
+  // Upsert: the auth signup hook may already have created default profiles.
+  await db.studentProfile.upsert({
+    where: { userId: lily.id },
+    create: { userId: lily.id, headline: "A-Level student aiming for A* in Maths", learningGoals: "Reach A* in A-Level Mathematics and secure a place at a top university for Economics." },
+    update: { headline: "A-Level student aiming for A* in Maths", learningGoals: "Reach A* in A-Level Mathematics and secure a place at a top university for Economics." },
   });
-  await db.studentProfile.create({
-    data: { userId: noah.id, headline: "GCSE student — Physics & Chemistry", learningGoals: "Move from grade 6 to grade 8 in both sciences this year." },
+  await db.studentProfile.upsert({
+    where: { userId: noah.id },
+    create: { userId: noah.id, headline: "GCSE student — Physics & Chemistry", learningGoals: "Move from grade 6 to grade 8 in both sciences this year." },
+    update: { headline: "GCSE student — Physics & Chemistry", learningGoals: "Move from grade 6 to grade 8 in both sciences this year." },
   });
 
   const hannah = await createUser({ name: PARENT.name, email: PARENT.email, role: "PARENT", image: `https://i.pravatar.cc/300?img=${PARENT.avatarId}` });
-  const parentProfile = await db.parentProfile.create({ data: { userId: hannah.id } });
+  const parentProfile = await db.parentProfile.upsert({
+    where: { userId: hannah.id },
+    create: { userId: hannah.id },
+    update: {},
+  });
   const jack = await db.childProfile.create({
     data: {
       parentId: parentProfile.id,

@@ -13,9 +13,25 @@ import {
 } from "@/lib/validations";
 
 export async function getTutorProfileId(userId: string) {
-  const profile = await db.tutorProfile.findUnique({ where: { userId } });
-  if (!profile) throw new Error("Tutor profile not found.");
-  return profile;
+  const existing = await db.tutorProfile.findUnique({ where: { userId } });
+  if (existing) return existing;
+
+  // Create-on-demand so any profile tab can be saved in any order
+  // (e.g. a new tutor saving Subjects before Details).
+  const user = await db.user.findUnique({ where: { id: userId } });
+  const nameSlug =
+    (user?.name ?? user?.email ?? "tutor")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "tutor";
+  return db.tutorProfile.create({
+    data: {
+      userId,
+      slug: `${nameSlug}-${userId.slice(-6)}`,
+      hourlyRate: 30,
+      lessonDurations: [60],
+    },
+  });
 }
 
 function slugify(name: string, suffix: string): string {
@@ -118,8 +134,9 @@ export async function saveTutorSubjectsAction(formData: FormData): Promise<{ ok:
     return { ok: false, error: "Select at least one subject and level." };
   }
 
-  await db.$transaction(async (tx) => {
-    await tx.tutorSubject.deleteMany({ where: { tutorId: profile.id } });
+  try {
+    await db.$transaction(async (tx) => {
+      await tx.tutorSubject.deleteMany({ where: { tutorId: profile.id } });
     for (const [subjectId, levelIds] of entries) {
       const subject = await tx.subject.findUnique({ where: { id: subjectId } });
       if (!subject) continue;
@@ -132,7 +149,11 @@ export async function saveTutorSubjectsAction(formData: FormData): Promise<{ ok:
         });
       }
     }
-  });
+    });
+  } catch (err) {
+    console.error("[tutor-actions] save subjects:", err);
+    return { ok: false, error: "Couldn't save subjects — please try again." };
+  }
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -157,17 +178,22 @@ export async function replaceAvailabilityAction(formData: FormData): Promise<{ o
     .filter((r): r is { dayOfWeek: number; startMinute: number; endMinute: number } => r !== null)
     .filter((r) => r.endMinute > r.startMinute);
 
-  await db.$transaction([
-    db.tutorAvailability.deleteMany({ where: { tutorId: profile.id } }),
-    db.tutorAvailability.createMany({
-      data: valid.map((r) => ({
-        tutorId: profile.id,
-        dayOfWeek: r.dayOfWeek,
-        startMinute: r.startMinute,
-        endMinute: r.endMinute,
-      })),
-    }),
-  ]);
+  try {
+    await db.$transaction([
+      db.tutorAvailability.deleteMany({ where: { tutorId: profile.id } }),
+      db.tutorAvailability.createMany({
+        data: valid.map((r) => ({
+          tutorId: profile.id,
+          dayOfWeek: r.dayOfWeek,
+          startMinute: r.startMinute,
+          endMinute: r.endMinute,
+        })),
+      }),
+    ]);
+  } catch (err) {
+    console.error("[tutor-actions] save availability:", err);
+    return { ok: false, error: "Couldn't save availability — please try again." };
+  }
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -272,10 +298,11 @@ export async function submitForVerificationAction(): Promise<{ ok: boolean; erro
   if (!profile.bio || profile.bio.length < 20) problems.push("a short bio");
   if (!profile.headline) problems.push("a headline");
   if (profile._count.subjects === 0) problems.push("at least one subject");
-  if (profile._count.availability === 0) problems.push("weekly availability");
+  if (profile._count.availability === 0)
+    problems.push("weekly availability (set it on the Calendar page)");
   if (profile._count.documents === 0) problems.push("a verification document (e.g. ID or DBS)");
   if (problems.length > 0) {
-    return { ok: false, error: `Add ${problems.join(", ")} before submitting.` };
+    return { ok: false, error: `Almost there — add ${problems.join(", ")} before submitting.` };
   }
 
   await db.tutorProfile.update({
