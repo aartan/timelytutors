@@ -26,7 +26,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FieldError } from "@/components/shared/form";
-import { cn } from "@/lib/utils";
+import { cn, uploadErrorMessage } from "@/lib/utils";
 import { initials } from "@/lib/format";
 import { VERIFICATION_LABELS } from "@/lib/permissions";
 import {
@@ -609,12 +609,18 @@ function VerificationPanel({
     onError(null);
     fd.set("docType", docType);
     startTransition(async () => {
-      const result = await uploadVerificationDocAction(fd);
-      if (result.ok) {
-        toast.success("Document uploaded");
-        router.refresh();
-      } else {
-        onError(result.error ?? "Upload failed.");
+      try {
+        const result = await uploadVerificationDocAction(fd);
+        if (result.ok) {
+          toast.success("Document uploaded");
+          router.refresh();
+        } else {
+          onError(result.error ?? "Upload failed.");
+        }
+      } catch (err) {
+        // Transport-level failures (e.g. payload too large) never reach the
+        // action — surface them as a friendly message instead of crashing.
+        toast.error(uploadErrorMessage(err));
       }
     });
   }

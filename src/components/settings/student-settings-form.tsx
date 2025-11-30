@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { PageHeader } from "@/components/shared/page-header";
 import { initials } from "@/lib/format";
+import { uploadErrorMessage } from "@/lib/utils";
 import {
   updateAvatarAction,
   updateNotificationPrefsAction,
@@ -112,12 +113,16 @@ export function StudentSettingsForm({
               </Avatar>
               <form
                 action={async (fd) => {
-                  const result = await updateAvatarAction(fd);
-                  if (result.ok) {
-                    toast.success("Photo updated");
-                    router.refresh();
-                  } else {
-                    toast.error(result.error ?? "Upload failed");
+                  try {
+                    const result = await updateAvatarAction(fd);
+                    if (result.ok) {
+                      toast.success("Photo updated");
+                      router.refresh();
+                    } else {
+                      toast.error(result.error ?? "Upload failed");
+                    }
+                  } catch (err) {
+                    toast.error(uploadErrorMessage(err));
                   }
                 }}
               >
