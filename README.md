@@ -1,247 +1,79 @@
 # Timely Tutors
 
-**The right tutor, at the right time.**
+Timely Tutors is a tuition booking platform connecting students, parents and professional tutors. Search verified tutors, book one-off or recurring lessons, pay securely, and track progress — with dedicated portals for students, parents, tutors and administrators.
 
-A premium tuition booking platform connecting students, parents and professional
-tutors — with verified tutor profiles, live availability calendars, a complete
-booking and payments flow, integrated messaging, progress tracking, and a
-full administrative portal.
+![Timely Tutors landing page](docs/assets/landing.png)
 
-![Stack](https://img.shields.io/badge/Next.js-15-black) ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue) ![Prisma](https://img.shields.io/badge/Prisma-6-teal) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-19-blue)
+## Find a tutor
 
----
+![Timely Tutors tutor search](docs/assets/search.png)
 
-## Features
+Browse tutors by subject, level, online or in-person, price range, minimum rating and keyword, and sort by recommendation, rating, price or experience. Compare up to three tutors side by side before booking.
 
-### For everyone
-- **Landing page** with live stats, featured tutors and testimonials (all computed from the database)
-- **Tutor discovery** — search by subject, level, mode (online / in-person), price range, minimum rating and keyword; sort by recommendation, rating, price or experience
-- **Compare tutors** side by side (up to 3)
-- **Rich tutor profiles** — bio, approach, qualifications, experience, languages, availability preview and rating breakdown
-- **In-app + email notifications** for every booking, payment and message event
+## Tutor profiles
 
-### Student portal
-- Personal dashboard: upcoming lessons, quick-booking, recommendations, favourites, progress and activity
-- **Complete booking wizard** — subject → level → duration → live slot picker → notes → payment, for one-off **and recurring weekly** bookings
-- Lesson history, cancellations (policy-aware refunds), rescheduling, reviews
-- Payments & billing history, account settings
+![Timely Tutors tutor profile](docs/assets/profile.png)
 
-### Parent portal
-- Manage **multiple child profiles** with per-child consent and safeguarding toggles
-- Book on a child's behalf; tutors always deal with the parent account
-- Family dashboard, bookings, payments and progress timelines per child
+Every tutor has a verified profile with their bio, teaching approach, qualifications, experience, languages, rating breakdown and a preview of their upcoming availability.
 
-### Tutor portal
-- Dashboard with today's lessons, pending requests, performance and earnings
-- **Availability calendar** — weekly rules, buffer times, notice periods, blocked days, holidays and extra availability, with a live "next two weeks" slot preview
-- Profile editor with **completion indicator** and a verification workflow (document upload → admin review)
-- Booking management (accept / decline / reschedule / complete), **private lesson notes**, student management and progress updates
-- Earnings dashboard with monthly chart and payout requests
+## Booking
 
-### Admin portal
-- Live platform analytics (users, bookings, revenue, commission, popular subjects)
-- **Tutor verification queue** with document review and approve / reject
-- User management with suspension, bookings & disputes (cancel + full refund), payments & payout processing, subject / level catalogue, commission settings and a full **audit log**
+![Timely Tutors booking wizard](docs/assets/booking.png)
 
-### Safety & security
-- Role-based access control enforced server-side on every action
-- Double-booking prevention via row-level locking and transactional conflict checks
-- No raw card data — payments via Stripe with signature-verified webhooks
-- Rate limiting on auth and messaging; audit logging for sensitive actions
-- Safeguarding-first design for minors (UK GDPR / DPA 2018 / Children's Code aware)
+Booking is a step-by-step wizard — subject, level, length, a live slot picker, notes, then payment. Lessons can be one-off or recurring weekly, and slots are generated from each tutor's availability calendar, so double-booking is impossible.
 
----
+Cancellations follow a clear policy: full refund more than 24 hours ahead, 50% within 24 hours, and always a full refund when the tutor or support cancels.
 
-## Architecture
+## Student portal
 
-```
-src/
-  app/
-    (marketing)/      landing, tutor search, profiles, legal pages
-    (auth)/           login, register, forgot/reset password
-    (book)/           booking wizard (students & parents)
-    (app)/            authenticated portals
-      student/  parent/  tutor/  admin/  messages/
-    api/              auth (Better Auth), webhooks/stripe, slots, files,
-                      uploads, notifications, favourites, cron/*
-  components/
-    ui/               design system (tokens, buttons, dialogs, calendar bits…)
-    shared/           cross-cutting UI (tutor cards, booking rows, avatars…)
-    booking/          wizard, actions (cancel/reschedule/review/notes…)
-    messaging/ admin/ tutor/ parent/ marketing/ settings/
-  lib/
-    db.ts             Prisma singleton
-    auth.ts           Better Auth server (credentials + Google, roles)
-    auth-client.ts    Better Auth React client
-    session.ts        requireUser / requireRole helpers
-    env.ts            zod-validated environment
-    rate-limit.ts     in-memory token bucket
-    email.ts          Resend abstraction (console fallback in dev)
-    services/         domain logic
-      availability.ts   slot engine (weekly rules + overrides + conflicts)
-      bookings.ts       create/cancel/reschedule/respond (transactional)
-      payments.ts       Stripe intents, refunds, sandbox provider
-      payouts.ts        tutor earnings & payouts
-      messages.ts notifications.ts reviews.ts progress.ts settings.ts
-      storage.ts        file storage abstraction (local driver; S3-ready)
-    queries/tutors.ts  tutor search & filtering
-    actions/           server actions (bookings, profiles, children, tutor,
-                       payouts, admin)
-  prisma/schema.prisma  full relational model
-prisma/seed.ts           rich demo dataset
-tests/                   Vitest unit + integration tests
-e2e/                     Playwright critical journeys
-```
+![Timely Tutors student dashboard](docs/assets/student.png)
 
-### Key design decisions
+Students get a personal dashboard with upcoming lessons, quick booking, recommendations, favourites, progress and activity. Lesson history supports rescheduling, cancellations and reviews, with payments and billing in one place.
 
-- **Availability** is generated from weekly rules plus date overrides, then
-  filtered against bookings (expanded by the tutor's buffer) and the notice
-  period. Bookings reserve their window from creation.
-- **Double-booking prevention**: `createBookings` takes a `SELECT … FOR UPDATE`
-  lock on the tutor row inside a transaction and re-checks conflicts before
-  inserting, so concurrent requests serialize.
-- **Recurring bookings** create one row per lesson sharing a
-  `recurrenceGroupId`, with one payment per lesson settled by a single charge.
-- **Payments** use Stripe PaymentIntents when keys are configured. Without
-  keys the app runs a clearly-labelled **sandbox provider** so the entire flow
-  still works locally — it is never presented as a real payment.
-- **Refunds** follow the cancellation policy (100% >24h, 50% 24h–2h, 0% <2h;
-  always 100% when the tutor or support cancels).
-- **Payouts** are recorded and admin-approved. Production transfers would use
-  Stripe Connect — see *Known limitations*.
+## Parent portal
 
----
+Parents manage multiple child profiles with per-child consent and safeguarding toggles, and book lessons on a child's behalf. Each child has their own bookings, payments and progress timeline.
+
+## Tutor portal
+
+![Timely Tutors tutor availability calendar](docs/assets/calendar.png)
+
+Tutors set weekly availability rules with buffer times, notice periods, holidays and extra availability, and see a live two-week slot preview. The portal also covers a profile completion indicator, a verification workflow (document upload followed by admin review), booking management with private lesson notes, and an earnings dashboard with payout requests.
+
+## Admin portal
+
+![Timely Tutors admin analytics](docs/assets/admin.png)
+
+Administrators see live platform analytics — users, bookings, revenue, commission and popular subjects — alongside the tutor verification queue, user management with suspensions, disputes and refunds, payout processing, the subject and level catalogue, commission settings and a full audit log.
+
+Role-based access control is enforced server-side on every action, and all pages are safeguarding-aware for minors (UK GDPR / DPA 2018 / Children's Code).
 
 ## Getting started
 
-### Prerequisites
-
-- Node.js 20+ (developed on 26)
-- PostgreSQL 14+ running locally (or any reachable Postgres)
-
-### 1. Install and configure
+Requires Node.js 20+ and PostgreSQL 14+.
 
 ```bash
 npm install
-cp .env.example .env
-```
-
-Fill in `.env`:
-
-| Variable | Required | Notes |
-| --- | --- | --- |
-| `DATABASE_URL` | ✅ | e.g. `postgresql://USER@localhost:5432/timelytutors?schema=public` |
-| `BETTER_AUTH_SECRET` | ✅ | generate with `openssl rand -base64 32` |
-| `BETTER_AUTH_URL` | ✅ | `http://localhost:3000` locally |
-| `NEXT_PUBLIC_APP_URL` | ✅ | `http://localhost:3000` locally |
-| `STRIPE_SECRET_KEY` | optional | enables real card payments |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | optional | shown at checkout when Stripe is enabled |
-| `STRIPE_WEBHOOK_SECRET` | optional | for `stripe listen --forward-to localhost:3000/api/webhooks/stripe` |
-| `RESEND_API_KEY`, `EMAIL_FROM` | optional | enables transactional email (dev logs emails to console) |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional | shows the Google sign-in button |
-| `CRON_SECRET` | optional | protects `/api/cron/*` (Vercel Cron sends it automatically) |
-
-### 2. Create the database and migrate
-
-```bash
-createdb timelytutors   # or any name matching DATABASE_URL
+cp .env.example .env      # set DATABASE_URL and BETTER_AUTH_SECRET
+createdb timelytutors
 npx prisma migrate dev
-```
-
-### 3. Seed demo data
-
-```bash
 npm run db:seed
+npm run dev               # http://localhost:3000
 ```
 
-Seeded accounts (password `Password123!` for all):
+The seed creates demo accounts for every role (password `Password123!` for all):
 
 | Role | Email |
 | --- | --- |
 | Student | `lily.chen@timelytutors.test` |
-| Student | `noah.williams@timelytutors.test` |
 | Parent | `hannah.brooks@timelytutors.test` |
 | Tutor | `emma.hartley@timelytutors.test` |
-| Tutor (pending review) | `oliver.bennett@timelytutors.test` |
 | Admin | `admin@timelytutors.test` |
 
-### 4. Run
+Stripe, Resend and Google OAuth are optional — without credentials, payments use a clearly-labelled sandbox provider and emails are logged to the server console.
 
-```bash
-npm run dev        # http://localhost:3000
-```
+## Technology
 
----
+Built with Next.js 15 (App Router), TypeScript, Prisma, PostgreSQL, Better Auth, Stripe, Resend, Tailwind CSS, Vitest and Playwright.
 
-## Testing
-
-```bash
-npm test                          # Vitest: unit + integration (22 tests)
-npx playwright install            # once — downloads Chromium & WebKit
-npx playwright test               # E2E critical journeys, desktop + mobile
-```
-
-The Vitest integration tests exercise the real booking lifecycle against the
-seeded database: slot generation, double-booking prevention, cancellation
-refunds and unverified-tutor rejection. Re-run `npm run db:seed` afterwards to
-restore a pristine demo dataset.
-
----
-
-## Deployment (Vercel)
-
-1. Push this repository to GitHub.
-2. Create a **Neon** (or equivalent) Postgres database and set `DATABASE_URL`
-   in the Vercel project settings.
-3. Set every variable from the table above.
-4. Import the project in Vercel — no build changes needed.
-5. Run migrations once: `npx prisma migrate deploy` (or from Vercel's build
-   step), then `npm run db:seed` once if you want demo data.
-6. Cron jobs (`/api/cron/reminders` hourly, `/api/cron/cleanup` daily) are
-   configured in `vercel.json` and enabled automatically on Hobby and above.
-
-For Stripe in production, also set the webhook endpoint to
-`https://<your-domain>/api/webhooks/stripe` for `payment_intent.succeeded` and
-`payment_intent.payment_failed` events.
-
----
-
-## Integrations requiring external credentials
-
-| Integration | Without credentials | With credentials |
-| --- | --- | --- |
-| Stripe payments | Sandbox provider (labelled in UI); bookings complete without real charges | Full card payments via PaymentIntents + webhooks |
-| Resend email | Emails logged to the server console; in-app notifications still work | Transactional email |
-| Google OAuth | Button hidden | Google sign-in |
-| File storage | Local disk under `storage/uploads` (served via authenticated `/api/files`) | Swap the `storage.ts` driver for S3/R2 in production |
-
----
-
-## Known limitations & outstanding work
-
-- **Tutor payouts** are recorded and admin-approved, but the actual money
-  transfer requires Stripe Connect. The boundary is in
-  `src/lib/services/payouts.ts` (`processPayout`).
-- **File access control** is authenticated-only (any logged-in user can read a
-  file by key). For production with sensitive attachments, use signed
-  object-store URLs.
-- **Reminders** rely on the cron endpoint; without a cron runner (local dev),
-  reminders trigger on `GET /api/cron/reminders` or on Vercel Cron.
-- **Notifications** are pull-refreshed in-app (45s polling + focus refresh);
-  no websockets.
-- Tutor search is compute-in-JS for rating filters and fine for a catalogue of
-  thousands; at larger scale move rating aggregation into the database.
-- In-person lessons don't yet surface distance-based search.
-
-## Scripts
-
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Dev server (Turbopack) |
-| `npm run build` / `start` | Production build / serve |
-| `npm run db:migrate` | Create and apply migrations |
-| `npm run db:seed` | Seed demo data |
-| `npm run db:studio` | Prisma Studio |
-| `npm test` | Vitest suite |
-| `npx playwright test` | E2E suite |
+*Screenshots use demo data.*
