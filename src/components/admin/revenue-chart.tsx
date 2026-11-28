@@ -20,13 +20,13 @@ export function AdminRevenueChart({
   return (
     <div className="flex h-44 items-end gap-3">
       {filled.map((d) => (
-        <div key={d.month} className="flex flex-1 flex-col items-center gap-1.5">
+        <div key={d.month} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
           <span className="text-[10px] font-medium tabular-nums text-muted-foreground">
             £{Math.round(d.gross)}
           </span>
           <div
             className="w-full rounded-t-md bg-primary/85 transition-all hover:bg-primary"
-            style={{ height: `${Math.max((d.gross / max) * 100, 2)}%` }}
+            style={{ flexGrow: Math.max(d.gross / max, 0.02), flexBasis: 0 }}
             title={`${monthLabel(d.month)}: £${d.gross.toFixed(2)}`}
           />
           <span className="text-[10px] text-muted-foreground">{monthLabel(d.month)}</span>

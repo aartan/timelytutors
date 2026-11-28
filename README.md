@@ -4,6 +4,8 @@ Timely Tutors is a tuition booking platform connecting students, parents and pro
 
 ![Timely Tutors landing page](docs/assets/landing.png)
 
+*Screenshots use demo data.*
+
 ## Find a tutor
 
 ![Timely Tutors tutor search](docs/assets/search.png)
@@ -75,5 +77,3 @@ Stripe, Resend and Google OAuth are optional — without credentials, payments u
 ## Technology
 
 Built with Next.js 15 (App Router), TypeScript, Prisma, PostgreSQL, Better Auth, Stripe, Resend, Tailwind CSS, Vitest and Playwright.
-
-*Screenshots use demo data.*
